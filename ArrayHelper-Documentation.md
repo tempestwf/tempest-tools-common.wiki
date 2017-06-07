@@ -28,33 +28,35 @@ You also may pass an instance of \ArrayObject to the constructor of the ArrayHel
  
 All examples given in this documentation (except the one for extract functionality) will use the following array in the example:
  
-`protected function getTestArray():ArrayObject {`
-   `return new ArrayObject([`
-      `'base'=> [`
-          `'extends'=>[],`
-          `'closure'=>function (ArrayHelper $arrayHelper) {`
-               `return ($arrayHelper instanceof ArrayHelper);`
-          `},`
-          `'goGetIt'=>'?:one:retrieve',`
-          `'templateIt'=>'?im {{:one:retrieve2}} {{:one:retrieve3}}!'`
-      `],`
-      `'one'=> [`
-          `'extends'=>[':base'],`
-          `'retrieve'=>'foo',`
-          `'retrieve2'=>'mary poppins',`
-          `'retrieve3'=>'yall'`
-      `],`
-      `'two'=> [`
-          `'extends'=>[':one']`
-      `],`
-      `'three'=> [`
-          `'extends'=>[':two', ':four']`
-      `],`
-      `'four'=> [`
-          `'extends'=>[]`
-      `]`
-    `]);`
-`}`
+```
+protected function getTestArray():ArrayObject {
+   return new ArrayObject([
+      'base'=> [
+          'extends'=>[],
+          'closure'=>function (ArrayHelper $arrayHelper) {
+               return ($arrayHelper instanceof ArrayHelper);
+          },
+          'goGetIt'=>'?:one:retrieve',
+          'templateIt'=>'?im {{:one:retrieve2}} {{:one:retrieve3}}!'
+      ],
+      'one'=> [
+          'extends'=>[':base'],
+          'retrieve'=>'foo',
+          'retrieve2'=>'mary poppins',
+          'retrieve3'=>'yall'
+      ],
+      'two'=> [
+          'extends'=>[':one']
+      ],
+      'three'=> [
+          'extends'=>[':two', ':four']
+      ],
+      'four'=> [
+          'extends'=>[]
+      ]
+    ]);
+}
+```
 
 ### Capabilities:
 
