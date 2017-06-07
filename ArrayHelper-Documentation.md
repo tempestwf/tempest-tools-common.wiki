@@ -122,30 +122,30 @@ The most powerful feature of the ArrayHelper is inheritance. Now your array conf
 Internally, the code looks at the value passed and makes an inheritance path based on contents of the ‘extends’ key in the value passed. This extends key can list paths to other places in the array stored on the ArrayHelper, which in turn can have their own ‘extends’ key listing more paths.
  
 **Example:**
-* With an array like so:
-* *[
-*  'base'=> [
-*  'extends'=>[]
-*  ],
-*  'one'=> [
-*    'extends'=>[':base']
-*  ],
-*  'two'=> [
-*    'extends'=>[':one']
-*  ],
-*  'three'=> [
-*    'extends'=>[':two', ':four']
-*  ],
-*  'four'=> [
-*  'extends'=>[]
-*  ]
-*]
-* If you pass this method a source like so:
-* [
-*    'extends'=>[':two', ':four']
-*  ]
-* You would get a result of:
-* ["two", "one", "base", "four"]
+With an array like so:
+[
+  'base'=> [
+  'extends'=>[]
+  ],
+  'one'=> [
+    'extends'=>[':base']
+  ],
+  'two'=> [
+    'extends'=>[':one']
+  ],
+  'three'=> [
+    'extends'=>[':two', ':four']
+  ],
+  'four'=> [
+  'extends'=>[]
+  ]
+]
+If you pass this method a source like so:
+[
+    'extends'=>[':two', ':four']
+]
+You would get a result of:
+["two", "one", "base", "four"]
  
 Once the full inheritance path has been calculated, the “parseInheritance” method will start using array_replace_recursive (going from right to left in the list of inheritance) to apply the values from different paths to the value that was passed to the method.
 When it’s done it stores a new key on the result: ‘extended’. This key’s value is the list of the paths that were used by array_replace_recursive to calculate the final value of the array.
@@ -199,14 +199,14 @@ You must start your values that you intend to be auto parsed as paths with a “
 You also could think of these paths as “aliases” to other data stored on the array.
  
 **Example:**
-* ?:key1:subKey1:subKey2 would return "foo" from array:
-* [
-*  'key1' => [
-*      'subKey1' => [
-*          'subKey2' => 'foo'
-*      ]
-*  ]
-* ]
+ ?:key1:subKey1:subKey2 would return "foo" from array:
+ [
+  'key1' => [
+      'subKey1' => [
+          'subKey2' => 'foo'
+      ]
+  ]
+ ]
  
 **Sample usage from test case:**
  
