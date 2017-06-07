@@ -177,13 +177,13 @@ The placeholders must be wrapped in {{}}.
 **Example:**
  ?{{:key1:subKey1:subKey2}} would return "foo" from array:
 ```
- [
+[
   'key1' => [
       'subKey1' => [
           'subKey2' => 'foo'
       ]
   ]
- ]
+]
 ```
  
 **Sample usage from test case:**
@@ -209,13 +209,13 @@ You also could think of these paths as “aliases” to other data stored on the
 **Example:**
  ?:key1:subKey1:subKey2 would return "foo" from array:
 ```
- [
+[
   'key1' => [
       'subKey1' => [
           'subKey2' => 'foo'
       ]
   ]
- ]
+]
  ```
 **Sample usage from test case:**
  
