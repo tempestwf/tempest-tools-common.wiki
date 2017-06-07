@@ -122,7 +122,9 @@ The most powerful feature of the ArrayHelper is inheritance. Now your array conf
 Internally, the code looks at the value passed and makes an inheritance path based on contents of the ‘extends’ key in the value passed. This extends key can list paths to other places in the array stored on the ArrayHelper, which in turn can have their own ‘extends’ key listing more paths.
  
 **Example:**
+
 With an array like so:
+```
 [
   'base'=> [
   'extends'=>[]
@@ -140,12 +142,17 @@ With an array like so:
   'extends'=>[]
   ]
 ]
+```
 If you pass this method a source like so:
+```
 [
     'extends'=>[':two', ':four']
 ]
+```
 You would get a result of:
+```
 ["two", "one", "base", "four"]
+```
  
 Once the full inheritance path has been calculated, the “parseInheritance” method will start using array_replace_recursive (going from right to left in the list of inheritance) to apply the values from different paths to the value that was passed to the method.
 When it’s done it stores a new key on the result: ‘extended’. This key’s value is the list of the paths that were used by array_replace_recursive to calculate the final value of the array.
@@ -168,15 +175,16 @@ One of the things these strings able to do is hold placeholders in them. The pla
 The placeholders must be wrapped in {{}}.
  
 **Example:**
-* ?{{:key1:subKey1:subKey2}} would return "foo" from array:
-* [
-*  'key1' => [
-*      'subKey1' => [
-*          'subKey2' => 'foo'
-*      ]
-*  ]
-* ]
-*
+ ?{{:key1:subKey1:subKey2}} would return "foo" from array:
+```
+ [
+  'key1' => [
+      'subKey1' => [
+          'subKey2' => 'foo'
+      ]
+  ]
+ ]
+```
  
 **Sample usage from test case:**
  
@@ -200,6 +208,7 @@ You also could think of these paths as “aliases” to other data stored on the
  
 **Example:**
  ?:key1:subKey1:subKey2 would return "foo" from array:
+```
  [
   'key1' => [
       'subKey1' => [
@@ -207,7 +216,7 @@ You also could think of these paths as “aliases” to other data stored on the
       ]
   ]
  ]
- 
+ ```
 **Sample usage from test case:**
  
 ```
