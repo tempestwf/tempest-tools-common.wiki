@@ -1,0 +1,1 @@
+The package also contains many useful traits and contracts. The usage of these is self-explanatory so I will not include any specific documentation for it.
