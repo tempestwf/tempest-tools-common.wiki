@@ -217,7 +217,7 @@ When specifying array inheritance with the "extends" key you don't have to use a
 You also could think of these paths as “aliases” to other data stored on the array.
  
 **Example:**
- ArrayExpressionBuilder::template(:key1:subKey1:subKey2) would return "foo" from array:
+ ArrayExpressionBuilder::stringPath(:key1:subKey1:subKey2) would return "foo" from array:
 ```
 [
   'key1' => [
@@ -235,3 +235,56 @@ $arrayHelper = new ArrayHelper($testArray);
 $result1 = $arrayHelper->parse($testArray['base']['goGetIt']);
 $this->assertSame($result1, 'foo');
  ```
+## parseStringPath:
+
+ArrayPaths work just like string paths, except each key in the target array is passed as an element in the array passed to the parseArrayPath method of the ArrayHelper.
+
+**Sample usage from test case:**
+ 
+```
+$testArray = $this->getTestArray();
+$arrayHelper = new ArrayHelper($testArray);
+$result7 = $arrayHelper->parse($testArray['base']['arrayPathObject']);
+$this->assertSame($result7, 'foo');
+ ```
+
+## findSetting
+
+Find setting takes an array of arrays, it then looks for a key in any of the arrays, starting from the last array passed to it and working back towards the left.
+
+It is useful for when you have a setting that can be stored in multiple places, and you want to find the first occurrence of it in order of precedence of the settings.
+
+**Sample usage from test case:**
+ 
+```
+$arrayHelper = new ArrayHelper(new ArrayObject());
+$result = $arrayHelper->findSetting([['foo'=>'bar'], NULL], 'foo');
+$this->assertSame($result, 'bar');
+ ```
+## wrapArray/isNumeric
+
+This checks if an array is numeric, and if it isn't, it wraps it in a numeric array.
+
+wrapArray calls isNumeric so they are tested in the same test case.
+
+**Sample usage from test case:**
+ 
+```
+$arrayHelper = new ArrayHelper(new ArrayObject());
+$result = $arrayHelper->wrapArray(['foo'=>'bar']);
+$this->assertTrue($arrayHelper->isNumeric($result));
+```
+
+## testEnforceValues
+
+This method is used to make sure that the values in 1 array match with the values in another array.
+
+**Sample usage from test case:**
+ 
+```
+$arrayHelper = new ArrayHelper(new ArrayObject());
+$result = $arrayHelper->testEnforceValues([['foo'=>'bar']], [['foo'=>'bar']]);
+$this->assertTrue($result);
+$result = $arrayHelper->testEnforceValues([['foo'=>'bar']], [['foo'=>'baz']]);
+$this->assertFalse($result);
+```
