@@ -1,17 +1,17 @@
 
 ### Forward:
  
-Arrays are a quick and easy ways to store information, most web apis are based on arrays (via json) and yet the versatility of arrays has not evolved much in decades.
+Arrays are a quick and easy ways to store information, most web APIs are based on arrays (via json) and yet the versatility of arrays has not evolved much in decades.
  
-The Tempest Tools ArrayHelper provides new functionality for arrays which makes them much more versatile and useful that before.
+The Tempest Tools ArrayHelper provides new functionality for arrays which makes them much more versatile and useful than before.
  
-### Core Conept:
+### Core Concept:
  
-The goal of the ArrayHelper is to a provide an object that houses an array with all the crucial info different pieces of your application needs to be able to access.
+The goal of the ArrayHelper is to a provide an object that houses an array with crucial info about different pieces of your application needs to be able to access.
  
-The array stored on the ArrayHelper is an instanceof \ArrayObject instead of a true array. This allows it to always be passed by reference, rather than being copied every time it is used.
+The array stored on the ArrayHelper is an instance of \ArrayObject instead of a true array. This allows it to always be passed by reference, rather than being copied every time it is used. Additionally, some ArrayHelpers will use custom ArrayObjects with special functionality and rules applied to them.
  
-Data stored in the array will often by gathered from your application via use of the ArrayHelpers extract method.
+Data stored in the array will often be gathered from your application via the use of the ArrayHelpers extract method.
  
 Below is a breakdown of the core functionality of the ArrayHelper.
  
@@ -22,7 +22,7 @@ getArray
 And
 setArray
  
-Remember that the ArrayHelper deals with an \ArrayObject and not an actual array.
+Remember that the ArrayHelper deals with a \ArrayObject and not an actual array.
  
 You also may pass an instance of \ArrayObject to the constructor of the ArrayHelper to automatically have it stored on the instance of the class.
  
@@ -30,39 +30,49 @@ All examples given in this documentation (except the one for extract functionali
  
 ```
 protected function getTestArray():ArrayObject {
-   return new ArrayObject([
-      'base'=> [
-          'extends'=>[],
-          'closure'=>function (ArrayHelper $arrayHelper) {
-               return ($arrayHelper instanceof ArrayHelper);
-          },
-          'goGetIt'=>'?:one:retrieve',
-          'templateIt'=>'?im {{:one:retrieve2}} {{:one:retrieve3}}!'
-      ],
-      'one'=> [
-          'extends'=>[':base'],
-          'retrieve'=>'foo',
-          'retrieve2'=>'mary poppins',
-          'retrieve3'=>'yall'
-      ],
-      'two'=> [
-          'extends'=>[':one']
-      ],
-      'three'=> [
-          'extends'=>[':two', ':four']
-      ],
-      'four'=> [
-          'extends'=>[]
-      ]
-    ]);
-}
+        return new ArrayObject([
+           'base'=> [
+               'extends'=>[],
+               'closure'=>function ($extra, ArrayHelper $arrayHelper) {
+                    return ($arrayHelper instanceof ArrayHelper && is_array($extra));
+               },
+               'closureObject'=>ArrayExpressionBuilder::closure(function ($extra, ArrayHelper $arrayHelper) {
+                   return ($arrayHelper instanceof ArrayHelper && is_array($extra));
+               }),
+               'arrayPathObject'=>ArrayExpressionBuilder::arrayPath(['one', 'retrieve']),
+               'goGetIt'=> ArrayExpressionBuilder::stringPath(':one:retrieve'),
+               'templateIt'=>ArrayExpressionBuilder::template('im {{:one:retrieve2}} {{:one:retrieve3}}!'),
+               'gotIt'=>'fooBar'
+           ],
+           'one'=> [
+               'extends'=>[':base'],
+               'retrieve'=>'foo',
+               'retrieve2'=>'mary poppins',
+               'retrieve3'=>'yall'
+           ],
+           'two'=> [
+               'extends'=>[':one']
+           ],
+           'three'=> [
+               'extends'=>[':two', ':four']
+           ],
+           'four'=> [
+               'extends'=>[]
+           ],
+            'inheritsObject'=>ArrayExpressionBuilder::arrayInheritance(
+                [
+                    'extends'=>[':one'],
+                ]
+            )
+         ]);
+    }
 ```
 
 ### Capabilities:
 
 ## Extract:
  
-The ArrayHelper can be passed an array of objects into the “extract” method. This method will run through all the objects and insure that implement the “Extractable” interface. It will then call “extractValues” on the object, and add any data that is returned to the ArrayHelpers array.
+The ArrayHelper can be passed an array of objects into the “extract” method. This method will run through all the objects and ensure that implement the “Extractable” interface. It will then call “extractValues” on the objects, and add any data that is returned to the ArrayHelpers array.
  
 For example, the User entity class which I use in the Tempest Tools Skeleton has this method:
 
@@ -104,7 +114,7 @@ The individual ways in which the ArrayHelper works when passed these values is d
  
 ## parseClosure:
  
-If the ArrayHelper is passed a closure, it will call that closure and pass it the ArrayHelper as its first argument. It will then return the result from closure. This is useful for when you want to store something dynamic that needs to be evaluated at run time.
+If the ArrayHelper is passed a closure, it will call that closure and pass it the ArrayHelper as its first argument. It will then return the result from closure. This is useful for when you want to store something dynamic that needs to be evaluated at runtime.
  
 **Sample usage from test case:**
  
@@ -117,7 +127,7 @@ $this->assertTrue($result3);
  
 ## parseInheritance:
  
-The most powerful feature of the ArrayHelper is inheritance. Now your array configurations can extend each other much as classes do in object oriented programing.
+The most powerful feature of the ArrayHelper is inheritance. Now your array configurations can extend each other much as classes do in object-oriented programing.
  
 Internally, the code looks at the value passed and makes an inheritance path based on contents of the ‘extends’ key in the value passed. This extends key can list paths to other places in the array stored on the ArrayHelper, which in turn can have their own ‘extends’ key listing more paths.
  
@@ -168,14 +178,14 @@ $this->assertSame($result4['extended'], [':two', ':one', ':base', ':four']);
 
 ## parseTemplate:
  
-Any string starting with a ‘?’ will be checked for special handling.
- 
-One of the things these strings able to do is hold placeholders in them. The placeholders contain a path to the data in the array attached to the ArrayHelper and they will be replaced with the contents at those paths.
+One of the things these strings able to do is hold placeholders in them. The placeholders contain a path to the data in the array attached to the ArrayHelper and they will be replaced with the contents of those paths.
+
+Templates must be implemented via ArrayExpressions.
  
 The placeholders must be wrapped in {{}}.
  
 **Example:**
- ?{{:key1:subKey1:subKey2}} would return "foo" from array:
+ ArrayExpressionBuilder::template({{:key1:subKey1:subKey2}}) would return "foo" from array:
 ```
 [
   'key1' => [
@@ -201,13 +211,13 @@ $this->assertSame($result2, 'im mary poppins yall!');
 The ArrayHelpers functionality is largely built around the concept of paths. A path is a string that describes a location of a value in the array. A path is just a “:” separated list of key names, starting from the root of the array.
  
 Internally these are broken into an array, and then via the parseArrayPath method, the corresponding value from the array is returned.
- 
-You must start your values that you intend to be auto parsed as paths with a “?”. However paths are also used else where without the leading “?” -- such as inside of templates, and inside the “extends” value for an array.
+
+When specifying array inheritance with the "extends" key you don't have to use an array expression.
  
 You also could think of these paths as “aliases” to other data stored on the array.
  
 **Example:**
- ?:key1:subKey1:subKey2 would return "foo" from array:
+ ArrayExpressionBuilder::template(:key1:subKey1:subKey2) would return "foo" from array:
 ```
 [
   'key1' => [
